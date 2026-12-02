@@ -1,5 +1,7 @@
 # guru-py-sdk
 
+[![PyPI](https://img.shields.io/pypi/v/guru-sdk)](https://pypi.org/project/guru-sdk/)
+
 Modern Python SDK for the [Guru API](https://developer.getguru.com). Typed, sync-first, async-ready.
 
 ## Install
