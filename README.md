@@ -152,7 +152,7 @@ If you're upgrading from the legacy `guru` package, see the [Migration Guide](ht
 
 ```bash
 uv sync --all-extras       # install all deps
-make check                 # lint + typecheck + test
+uv run make check          # lint + typecheck + test
 ```
 
 ## License
