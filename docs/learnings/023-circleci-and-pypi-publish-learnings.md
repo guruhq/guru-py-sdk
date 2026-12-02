@@ -11,4 +11,5 @@
 - **For any integration between two services, confirm support on both sides** (here: the PyPI publisher form, not only CircleCI's docs) before planning around it.
 - **Before tagging a release, run `uv build` and `uv run python -m twine check --strict dist/*` locally.** CI now runs the same check before upload.
 - **Inspect the sdist (`tar tzf dist/*.tar.gz`) when packaging config changes**, and keep the sdist include list in `pyproject.toml` current if new top-level files are needed to build or test.
-- **PyPI never accepts a version twice.** Bump `_version.py` before every tag.
+- **PyPI never accepts a version twice.** Bump `_version.py` before every tag. The publish job fails if the tag and `_version.py` disagree.
+- **`--skip-existing` hides mistakes unless something else guards the version.** Pair it with a check that the tag matches the package version.
