@@ -63,6 +63,10 @@ Every unit of work compounds into the next. After completing work:
 4. Write learnings in `docs/learnings/`
 5. Update `docs/implementation/backlog.md`
 
+## Releasing
+
+`guru-sdk` is on PyPI. To release, follow the `release` skill (`.agents/skills/release/SKILL.md`): bump `src/guru_sdk/_version.py`, update `CHANGELOG.md`, merge, then push tag `vX.Y.Z`. CircleCI publishes on the tag. Always ask before pushing a tag.
+
 ## Skills and Commands
 
 The canonical location for skills is `.agents/skills/`.

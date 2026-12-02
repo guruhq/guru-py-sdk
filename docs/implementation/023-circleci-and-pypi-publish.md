@@ -1,7 +1,7 @@
 # Iteration 023 - CircleCI Pipeline + PyPI Publish
 
 **Date**: 2026-12-02
-**Status**: In progress (repo side done; first upload and tag pending)
+**Status**: Complete
 
 ## Goal
 
@@ -23,11 +23,12 @@ Get `guru-sdk` onto PyPI under the Guru PyPI organization, with CircleCI running
 
 PyPI Trusted Publishing (OIDC, no stored secret) was the first choice, but PyPI's trusted publisher providers are GitHub Actions, GitLab CI/CD, Google Cloud and ActiveState. CircleCI's docs describe a PyPI OIDC flow, but PyPI does not offer CircleCI in its publisher form. The pipeline therefore uses a `PYPI_TOKEN` environment variable scoped to the `guru-sdk` project.
 
-## Remaining Steps (manual)
+## How 0.1.0 Was Released
 
-1. Upload `0.1.0` by hand from a clean `main` with a temporary account-wide token: `rm -rf dist && uv build && uv publish`.
-2. Add the `guru-sdk` project to the Guru PyPI organization.
-3. Create a token scoped to `guru-sdk`, add it in CircleCI as `PYPI_TOKEN` (Project Settings > Environment Variables), and delete the account-wide token.
-4. `git tag v0.1.0 && git push origin v0.1.0`. The publish job skips the existing files and passes.
+1. `0.1.0` was uploaded by hand with a temporary all-projects token, since a project-scoped token can't exist before the project does.
+2. The token belonged to an account in Guru's **Community** PyPI org, so the project landed there. It was moved with **guru-sdk > Manage > Settings > Transfer project** to Guru's paid org. The name, URL and release are unchanged by a transfer.
+3. The `guru-sdk` project did not show in the token scope dropdown until the account had a role on the project in the paid org.
+4. A `guru-sdk`-scoped token named `circleci-guru-sdk` was added to CircleCI as `PYPI_TOKEN`, and the all-projects token was deleted.
+5. Tag `v0.1.0` was pushed. The `release` workflow's `check` and `publish` jobs passed on `908987e`.
 
-Later releases: bump `src/guru_sdk/_version.py`, move CHANGELOG `[Unreleased]` entries under the new version, merge, tag `vX.Y.Z`, push the tag.
+Later releases follow `.agents/skills/release/SKILL.md`.
