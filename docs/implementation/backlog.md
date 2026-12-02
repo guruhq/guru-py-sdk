@@ -52,7 +52,7 @@ These are sequenced in order of operation. Each depends on the one before it.
 | # | Title | Scope | Dependencies |
 |---|-------|-------|--------------|
 | ~~022~~ | ~~Branch Protection~~ | ~~Complete — main protected, PRs required.~~ | ~~—~~ |
-| 023 | CircleCI Pipeline + PyPI Publish | **CI setup**: Quality gates on every PR (`make lint`, `make typecheck`, `make test`). Coordinate with DevOps on project setup, provide Makefile targets and Python 3.10+ / uv requirements. **PyPI setup**: (1) Create `guru-sdk` project under the Guru PyPI org. (2) Generate a project-scoped API token (not account-wide). (3) Add token as `PYPI_TOKEN` environment variable in CircleCI. (4) Add publish step to CI pipeline that triggers on version tags. (5) Polish `pyproject.toml` metadata (description, author, license, classifiers, URLs) before first publish. | 022 |
+| 023 | CircleCI Pipeline + PyPI Publish | **In progress** (see `023-circleci-and-pypi-publish.md`). Done: CircleCI project set up, `check` passing on `main`; publish job fixed (twine 7 for metadata 2.5, `twine check --strict`, `--skip-existing`); sdist trimmed; README/CHANGELOG ready for 0.1.0. PyPI has no CircleCI trusted publisher, so publishing uses a project-scoped `PYPI_TOKEN`. Remaining (manual): first upload of 0.1.0 by hand, add project to the Guru PyPI org, set `PYPI_TOKEN` in CircleCI, delete the account-wide token, push tag `v0.1.0`. | 022 |
 
 ## Deferred
 
