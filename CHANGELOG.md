@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
+First release on PyPI (`pip install guru-sdk`).
+
 ### Added
 - `DraftResource.add_group_collaborators(draft_id, group_ids)` — add User Group
   collaborators to a card draft (mirrors guru-cli's `addGroupCollaborators`).

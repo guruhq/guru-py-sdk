@@ -38,7 +38,7 @@ codegen = [
 ]
 publish = [
     "build>=1.0",
-    "twine>=5.0",
+    "twine>=7.0",
 ]
 
 [project.urls]
@@ -52,6 +52,18 @@ Issues = "https://github.com/guruhq/guru-py-sdk/issues"
 # =============================================================================
 [tool.hatch.version]
 path = "src/guru_sdk/_version.py"
+
+# The sdist ships only what is needed to build and check the package. Without this,
+# hatch includes every git-tracked file (docs/, swagger/, .agents/, CLAUDE.md, ...).
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
 
 # =============================================================================
 # Ruff — linting + formatting (replaces flake8 + isort + black)

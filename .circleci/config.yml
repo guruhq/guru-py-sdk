@@ -3,11 +3,15 @@
 # =============================================================================
 #
 # Two jobs:
-#   1. check  — runs on every PR and push to main (lint + format-check + typecheck + tests)
-#   2. publish — runs only on version tags (v*) to publish to PyPI
+#   1. check: runs on every branch push (lint + format-check + typecheck + tests)
+#   2. publish: runs only on version tags (vX.Y.Z) to publish to PyPI
 #
 # Required CircleCI environment variables:
-#   PYPI_TOKEN — project-scoped PyPI API token (starts with "pypi-")
+#   PYPI_TOKEN: PyPI API token scoped to the guru-sdk project only (starts with "pypi-")
+#
+# Why a token and not trusted publishing: PyPI's trusted publishers are GitHub Actions,
+# GitLab CI/CD, Google Cloud and ActiveState. CircleCI's docs describe an OIDC flow, but
+# PyPI does not offer CircleCI as a provider (checked 2026-12-02).
 #
 # Python dependency management uses uv (fast, lockfile-based).
 # Quality gates mirror local development: `make check` = lint + format-check + typecheck + test.
@@ -68,7 +72,7 @@ jobs:
           name: Test (pytest)
           command: |
             export PATH="$HOME/.local/bin:$PATH"
-            uv run pytest
+            uv run pytest --junitxml=test-results/junit.xml
       - store_test_results:
           path: test-results
 
@@ -78,18 +82,37 @@ jobs:
       - checkout
       - install-deps
       - run:
+          # --skip-existing below would otherwise let a tag without a version bump
+          # (e.g. v0.2.0 while _version.py says 0.1.0) pass with nothing published.
+          name: Check tag matches package version
+          command: |
+            export PATH="$HOME/.local/bin:$PATH"
+            VERSION=$(uv run python -c 'from guru_sdk._version import __version__; print(__version__)')
+            if [ "v${VERSION}" != "${CIRCLE_TAG}" ]; then
+              echo "Tag ${CIRCLE_TAG} does not match package version ${VERSION} (src/guru_sdk/_version.py)"
+              exit 1
+            fi
+      - run:
           name: Build package
           command: |
             export PATH="$HOME/.local/bin:$PATH"
             uv run python -m build
       - run:
+          name: Check package metadata
+          command: |
+            export PATH="$HOME/.local/bin:$PATH"
+            uv run python -m twine check --strict dist/*
+      - run:
           name: Publish to PyPI
           command: |
             export PATH="$HOME/.local/bin:$PATH"
+            # --skip-existing: PyPI never accepts a version twice. If a version was
+            # uploaded by hand first (as 0.1.0 was), the tag build passes instead of failing.
             uv run python -m twine upload dist/* \
               --username __token__ \
               --password "${PYPI_TOKEN}" \
-              --non-interactive
+              --non-interactive \
+              --skip-existing
 
 # =============================================================================
 # Workflows
@@ -97,13 +120,11 @@ jobs:
 workflows:
   version: 2
 
-  # Run quality gates on every PR and push to main
+  # Run quality gates on every branch push. Tags are left to the release workflow,
+  # so a release does not run check twice.
   ci:
     jobs:
-      - check:
-          filters:
-            tags:
-              only: /.*/
+      - check
 
   # Publish to PyPI only on version tags (e.g., v0.1.0, v1.2.3)
   release:
